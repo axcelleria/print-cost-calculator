@@ -29,3 +29,7 @@ body[data-theme="light"] .primary:hover{background:#35b991;border-color:#35b991}
 .channel-bar>i{display:block;height:100%;width:0;border-radius:10px;transition:width .15s}
 #cyanBar{background:#00b9d6}#magentaBar{background:#e83e8c}#yellowBar{background:#f2ce24}#blackBar{background:#30343b}
 @media(max-width:560px){.topbar{flex-direction:row;align-items:center}.theme-toggle{font-size:12px;padding:8px 10px}.brand h1{font-size:16px}}
+
+/* Light theme is the default appearance */
+body[data-theme="light"] .primary{color:#fff}
+body[data-theme="light"] .primary:hover{color:#fff}
