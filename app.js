@@ -1,7 +1,8 @@
 (() => {
   'use strict';
-  const PRICES = { light: 1500, medium: 2250, heavy: 3000 };
-  let pricingOverride = 'auto';
+  const PRICE_TIERS = { light: 0.50, medium: 0.75, heavy: 1.00 };
+  const BASE_PRICES = { standard: 3000, photo: 10000 };
+  let printMode = 'standard', pricingOverride = 'auto';
   const DPI = 96, MM_PER_INCH = 25.4;
   const A4 = { portrait: [210,297], landscape: [297,210] };
   const canvas = document.getElementById('page');
@@ -97,8 +98,9 @@
     } else if (occupancy >= 0.55 || inkCoverage >= 0.28) {
       tier = 'medium';
     }
-    const autoPrice = PRICES[tier];
-    const price = pricingOverride === 'auto' ? autoPrice : Number(pricingOverride);
+    const basePrice = BASE_PRICES[printMode];
+    const autoPrice = Math.round(basePrice * PRICE_TIERS[tier]);
+    const price = pricingOverride === 'auto' ? autoPrice : Math.round(basePrice * PRICE_TIERS[pricingOverride]);
     const pct = n => (n/total*100).toFixed(1)+'%';
     $('coverage').textContent=(inkCoverage*100).toFixed(1)+'%';
     $('coverageBar').style.width=Math.min(100,inkCoverage*100)+'%';
@@ -106,7 +108,11 @@
     $('inkDensity').textContent=(density*100).toFixed(1)+'%';
     $('cyan').textContent=pct(cSum); $('magenta').textContent=pct(mSum);
     $('yellow').textContent=pct(ySum); $('black').textContent=pct(kSum);
-    $('tierName').textContent=tier.charAt(0).toUpperCase()+tier.slice(1)+' · '+(pricingOverride==='auto'?'Automatic':'Manual override');
+    $('tierName').textContent=tier.charAt(0).toUpperCase()+tier.slice(1)+' · '+(pricingOverride==='auto'?'Automatic':'Manual override')+' · '+(printMode==='photo'?'Photo':'Standard');
+    $('basePrice').textContent=money(basePrice);
+    $('lightPrice').textContent=money(Math.round(basePrice*PRICE_TIERS.light))+' · 50%';
+    $('mediumPrice').textContent=money(Math.round(basePrice*PRICE_TIERS.medium))+' · 75%';
+    $('heavyPrice').textContent=money(basePrice)+' · 100%';
     $('finalPrice').textContent=money(price);
     $('rawPrice').textContent='Automatic estimate: '+money(autoPrice)+' · '+(pricingOverride==='auto'?'no override':'manual price selected');
     lastAnalysis={occupancy,density,inkCoverage,tier,autoPrice,price};
@@ -204,6 +210,7 @@
   });
   $('analyzeBtn').addEventListener('click',analyze);
   $('pricingOverride').addEventListener('change',e=>{pricingOverride=e.target.value;analyze();});
+  $('printMode').addEventListener('change',e=>{printMode=e.target.value;analyze();});
   $('exportBtn').addEventListener('click',()=>{
     const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;
     const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);
