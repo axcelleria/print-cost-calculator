@@ -20,16 +20,23 @@ Open `index.html` in a modern browser. No package installation, build step, serv
 
 ## Pricing rules
 
-- Full-page baseline: IDR 3,000
-- Minimum price: IDR 1,000
-- Maximum price: IDR 3,000
-- Rounding increment: IDR 500
-- Formula: `clamp(1000, 3000, round(rawEstimate / 500) * 500)`
-- Raw estimate: `3000 * estimatedPageInkCoverage`
+The calculator assigns one of three fixed A4 price tiers:
+
+- Light: IDR 1,500 (50% of baseline)
+- Medium: IDR 2,250 (75% of baseline)
+- Heavy: IDR 3,000 (100% of baseline)
+
+Automatic classification measures the complete rendered page:
+- **Occupied area**: proportion of page pixels that are not near-white.
+- **Ink density**: average estimated CMYK channel load within the occupied area.
+- A page with at least 55% occupied area is classified as at least medium, even when its image is pale.
+- Heavy pricing requires broad coverage and sufficiently high ink density.
+
+The price selector can override automatic classification and manually choose any of the three tiers.
 
 ## Important: estimation model
 
-The prototype converts each rendered RGB pixel to an approximate CMYK representation and calculates a normalized combined channel-coverage index over the entire A4 page. White space contributes zero estimated coverage; overlapping images are analyzed only as they appear in the final composition.
+The prototype converts each rendered RGB pixel to an approximate CMYK representation. It measures near-white-excluded occupied page area and average estimated ink density within that area, then assigns a fixed pricing tier. White space contributes no occupied area; overlapping images are analyzed only as they appear in the final composition.
 
 This is a **relative heuristic**, not a physical measurement of Epson L3150 ink consumption. Actual ink use depends on printer driver settings, print quality, paper, color management, ink formulation, maintenance cycles, and the image. The IDR 3,000 baseline should be calibrated against representative real prints before treating estimates as actual ink costs.
 
