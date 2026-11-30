@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const BASE_PRICE = 3000, MIN_PRICE = 1000, MAX_PRICE = 3000, PRICE_STEP = 500;
+  const PRICES = { light: 1500, medium: 2250, heavy: 3000 };
+  let pricingOverride = 'auto';
   const DPI = 96, MM_PER_INCH = 25.4;
   const A4 = { portrait: [210,297], landscape: [297,210] };
   const canvas = document.getElementById('page');
@@ -70,7 +71,7 @@
     analysisCtx.fillStyle = '#fff'; analysisCtx.fillRect(0,0,canvas.width,canvas.height);
     for (const o of objects) analysisCtx.drawImage(o.image,o.x,o.y,o.w,o.h);
     const {data} = analysisCtx.getImageData(0,0,analysisCanvas.width,analysisCanvas.height);
-    let cSum=0,mSum=0,ySum=0,kSum=0,loadSum=0;
+    let cSum=0,mSum=0,ySum=0,kSum=0,inkSum=0,occupied=0;
     const total = data.length / 4;
     for (let i=0;i<data.length;i+=4) {
       const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255;
@@ -80,21 +81,35 @@
         c=(1-r-k)/(1-k); m=(1-g-k)/(1-k); y=(1-b-k)/(1-k);
       }
       cSum+=c; mSum+=m; ySum+=y; kSum+=k;
-      // Normalize combined CMYK channel coverage to a 0–100% page index.
-      loadSum += Math.min(1,(c+m+y+k)/2);
+      const pixelInk=Math.min(1,c+m+y+k);
+      inkSum+=pixelInk;
+      // Ignore near-white pixels and anti-aliasing noise when measuring printed area.
+      if (Math.max(255-data[i],255-data[i+1],255-data[i+2]) >= 12) occupied++;
     }
-    const coverage = loadSum/total;
-    const raw = BASE_PRICE*coverage;
-    const rounded = Math.round(raw/PRICE_STEP)*PRICE_STEP;
-    const price = Math.min(MAX_PRICE,Math.max(MIN_PRICE,rounded));
+    const occupancy = occupied/total;
+    const inkCoverage = inkSum/total;
+    const density = occupied ? inkSum/occupied : 0;
+    // Large images receive a medium-tier floor even when their colors are pale.
+    // Heavy pricing requires both broad page coverage and substantial ink density.
+    let tier = 'light';
+    if ((occupancy >= 0.85 && density >= 0.65) || (occupancy >= 0.70 && density >= 0.82)) {
+      tier = 'heavy';
+    } else if (occupancy >= 0.55 || inkCoverage >= 0.28) {
+      tier = 'medium';
+    }
+    const autoPrice = PRICES[tier];
+    const price = pricingOverride === 'auto' ? autoPrice : Number(pricingOverride);
     const pct = n => (n/total*100).toFixed(1)+'%';
-    $('coverage').textContent=(coverage*100).toFixed(1)+'%';
-    $('coverageBar').style.width=Math.min(100,coverage*100)+'%';
+    $('coverage').textContent=(inkCoverage*100).toFixed(1)+'%';
+    $('coverageBar').style.width=Math.min(100,inkCoverage*100)+'%';
+    $('occupiedArea').textContent=(occupancy*100).toFixed(1)+'%';
+    $('inkDensity').textContent=(density*100).toFixed(1)+'%';
     $('cyan').textContent=pct(cSum); $('magenta').textContent=pct(mSum);
     $('yellow').textContent=pct(ySum); $('black').textContent=pct(kSum);
+    $('tierName').textContent=tier.charAt(0).toUpperCase()+tier.slice(1)+' · '+(pricingOverride==='auto'?'Automatic':'Manual override');
     $('finalPrice').textContent=money(price);
-    $('rawPrice').textContent='Raw estimate: '+money(raw)+' · rounded to IDR 500';
-    lastAnalysis={coverage,raw,price};
+    $('rawPrice').textContent='Automatic estimate: '+money(autoPrice)+' · '+(pricingOverride==='auto'?'no override':'manual price selected');
+    lastAnalysis={occupancy,density,inkCoverage,tier,autoPrice,price};
     setStatus('Analyzed just now · live estimate enabled');
   }
   function addImage(image, name='Pasted image', src=null) {
@@ -188,6 +203,7 @@
     objects=[];selectedId=null;draw();setStatus('Page cleared');
   });
   $('analyzeBtn').addEventListener('click',analyze);
+  $('pricingOverride').addEventListener('change',e=>{pricingOverride=e.target.value;analyze();});
   $('exportBtn').addEventListener('click',()=>{
     const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;
     const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);
