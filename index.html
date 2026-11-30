@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#f2f5f9">
 <title>A4 Print Cost Calculator</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-theme="light">
 <div class="app">
   <header class="topbar">
     <div class="brand"><div class="logo">A4</div><div><h1>Print Cost Calculator</h1><p>Estimate page ink usage before printing</p></div></div>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false">☀ Light mode</button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="true">☾ Dark mode</button>
   </header>
   <main class="layout">
     <aside class="control-panel">
@@ -42,7 +42,7 @@
       <div class="canvas-stage" id="dropZone">
         <div class="page-shell"><canvas id="page" width="794" height="1123" aria-label="A4 print composition canvas"></canvas></div>
       </div>
-      <div class="page-meta"><span>Paste <span class="kbd">Ctrl</span> + <span class="kbd">V</span> · Move/resize with mouse · <span class="kbd">Del</span> delete · <span class="kbd">←</span>/<span class="kbd">→</span> rotate</span><span id="pageSize">210 × 297 mm</span></div>
+      <div class="page-meta"><span>Paste <span class="kbd">Ctrl</span> + <span class="kbd">V</span> · Move/resize with mouse · <span class="kbd">Del</span> delete · <span class="kbd">←</span>/<span class="kbd">→</span> rotate · <span class="kbd">F</span> fit page</span><span id="pageSize">210 × 297 mm</span></div>
     </section>
     <aside class="sidebar">
       <section>
