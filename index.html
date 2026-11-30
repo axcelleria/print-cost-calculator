@@ -32,6 +32,7 @@
     <aside class="sidebar">
       <section>
         <h2 class="section-title">Estimated print price</h2>
+        <label class="select-wrap pricing-select">Print type <select id="printMode"><option value="standard">Standard color · Base IDR 3,000</option><option value="photo">Photo print · Base IDR 10,000</option></select></label>
         <div class="price-card"><div class="price-label">Final page price</div><div class="price" id="finalPrice">IDR 1,000</div><div class="price-note" id="tierName">Light · Automatic</div><div class="price-note" id="rawPrice">Automatic estimate: IDR 1,500</div></div>
         <div class="metric"><span>Estimated ink coverage</span><strong id="coverage">0.0%</strong></div>
         <div class="metric"><span>Page area occupied</span><strong id="occupiedArea">0.0%</strong></div>
@@ -42,7 +43,7 @@
         <div class="metric"><span>Yellow (Y)</span><strong id="yellow">0.0%</strong></div>
         <div class="metric"><span>Black (K)</span><strong id="black">0.0%</strong></div>
         <p class="hint">Analysis uses the complete page, including white space. Estimates are relative, not a direct measurement of Epson ink volume.</p>
-        <label class="select-wrap pricing-select">Price selection <select id="pricingOverride"><option value="auto">Automatic tier</option><option value="1500">Light · IDR 1,500</option><option value="2250">Medium · IDR 2,250</option><option value="3000">Heavy · IDR 3,000</option></select></label>
+        <label class="select-wrap pricing-select">Price selection <select id="pricingOverride"><option value="auto">Automatic tier</option><option value="light">Light · 50%</option><option value="medium">Medium · 75%</option><option value="heavy">Heavy · 100%</option></select></label>
         <div class="button-row" style="margin-top:13px"><button class="primary" id="analyzeBtn">Analyze page</button></div>
         <div class="status" id="status" role="status" aria-live="polite" style="margin-top:8px">Ready · live estimate enabled</div>
       </section>
@@ -53,10 +54,10 @@
       </section>
       <section>
         <h2 class="section-title">Pricing rules</h2>
-        <div class="metric"><span>Full-page baseline</span><strong>IDR 3,000</strong></div>
-        <div class="metric"><span>Light tier</span><strong>IDR 1,500 · 50%</strong></div>
-        <div class="metric"><span>Medium tier</span><strong>IDR 2,250 · 75%</strong></div>
-        <div class="metric"><span>Heavy tier</span><strong>IDR 3,000 · 100%</strong></div>
+        <div class="metric"><span>Full-page baseline</span><strong id="basePrice">IDR 3,000</strong></div>
+        <div class="metric"><span>Light tier</span><strong id="lightPrice">IDR 1,500 · 50%</strong></div>
+        <div class="metric"><span>Medium tier</span><strong id="mediumPrice">IDR 2,250 · 75%</strong></div>
+        <div class="metric"><span>Heavy tier</span><strong id="heavyPrice">IDR 3,000 · 100%</strong></div>
         <p class="hint">Automatic classification uses page area and ink density. A manual tier override is available above.</p>
       </section>
     </aside>
