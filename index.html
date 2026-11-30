@@ -11,6 +11,7 @@
 <div class="app">
   <header class="topbar">
     <div class="brand"><div class="logo">A4</div><div><h1>Print Cost Calculator</h1><p>Estimate page ink usage before printing</p></div></div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false">☀ Light mode</button>
   </header>
   <main class="layout">
     <aside class="control-panel">
@@ -41,7 +42,7 @@
       <div class="canvas-stage" id="dropZone">
         <div class="page-shell"><canvas id="page" width="794" height="1123" aria-label="A4 print composition canvas"></canvas></div>
       </div>
-      <div class="page-meta"><span>Paste with <span class="kbd">Ctrl</span> + <span class="kbd">V</span> · Drag images to move · Drag bottom-right handle to resize</span><span id="pageSize">210 × 297 mm</span></div>
+      <div class="page-meta"><span>Paste <span class="kbd">Ctrl</span> + <span class="kbd">V</span> · Move/resize with mouse · <span class="kbd">Del</span> delete · <span class="kbd">←</span>/<span class="kbd">→</span> rotate</span><span id="pageSize">210 × 297 mm</span></div>
     </section>
     <aside class="sidebar">
       <section>
@@ -52,10 +53,10 @@
         <div class="metric"><span>Page area occupied</span><strong id="occupiedArea">0.0%</strong></div>
         <div class="metric"><span>Ink density in printed area</span><strong id="inkDensity">0.0%</strong></div>
         <div class="bar"><i id="coverageBar"></i></div>
-        <div class="metric"><span>Cyan (C)</span><strong id="cyan">0.0%</strong></div>
-        <div class="metric"><span>Magenta (M)</span><strong id="magenta">0.0%</strong></div>
-        <div class="metric"><span>Yellow (Y)</span><strong id="yellow">0.0%</strong></div>
-        <div class="metric"><span>Black (K)</span><strong id="black">0.0%</strong></div>
+        <div class="channel-metric"><div class="metric"><span><i class="channel-dot cyan-dot"></i>Cyan (C)</span><strong id="cyan">0.0%</strong></div><div class="channel-bar"><i id="cyanBar"></i></div></div>
+        <div class="channel-metric"><div class="metric"><span><i class="channel-dot magenta-dot"></i>Magenta (M)</span><strong id="magenta">0.0%</strong></div><div class="channel-bar"><i id="magentaBar"></i></div></div>
+        <div class="channel-metric"><div class="metric"><span><i class="channel-dot yellow-dot"></i>Yellow (Y)</span><strong id="yellow">0.0%</strong></div><div class="channel-bar"><i id="yellowBar"></i></div></div>
+        <div class="channel-metric"><div class="metric"><span><i class="channel-dot black-dot"></i>Black (K)</span><strong id="black">0.0%</strong></div><div class="channel-bar"><i id="blackBar"></i></div></div>
         <p class="hint">Analysis uses the complete page, including white space. Ink measurements are informational, not direct Epson ink-volume readings.</p>
         <label class="select-wrap pricing-select">Price selection <select id="pricingOverride"><option value="auto">Automatic by page coverage</option><option value="small">Small · below 30%</option><option value="medium">Medium · 30–50%</option><option value="medium-large">Medium large · 50–65%</option><option value="large">Large · 65–80%</option><option value="full">Full A4 · 80–100%</option></select></label>
       </section>
