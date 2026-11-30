@@ -1,6 +1,9 @@
 (() => {
   'use strict';
-  const PRICE_TIERS = { light: 0.50, medium: 0.75, heavy: 1.00 };
+  // Standard-color prices are IDR 1,000 / 1,500 / 2,000 / 2,500 / 3,000.
+  // Photo-paper prices use the same proportions of the IDR 10,000 full-page baseline.
+  const PRICE_TIERS = { small: 1/3, medium: 0.50, 'medium-large': 2/3, large: 5/6, full: 1.00 };
+  const TIER_LABELS = { small: 'Small', medium: 'Medium', 'medium-large': 'Medium large', large: 'Large', full: 'Full A4' };
   const BASE_PRICES = { standard: 3000, photo: 10000 };
   let printMode = 'standard', pricingOverride = 'auto';
   const DPI = 96, MM_PER_INCH = 25.4;
@@ -90,20 +93,17 @@
     const occupancy = occupied/total;
     const inkCoverage = inkSum/total;
     const density = occupied ? inkSum/occupied : 0;
-    // A page with no detected printable pixels is blank and must cost zero,
-    // regardless of the selected automatic/manual pricing tier.
+    // Pricing is based on occupied page area only. Ink density remains informational.
     const isBlank = occupied === 0;
-    // Large images receive a medium-tier floor even when their colors are pale.
-    // Heavy pricing requires both broad page coverage and substantial ink density.
-    let tier = isBlank ? 'blank' : 'light';
-    if (!isBlank && ((occupancy >= 0.85 && density >= 0.65) || (occupancy >= 0.70 && density >= 0.82))) {
-      tier = 'heavy';
-    } else if (!isBlank && (occupancy >= 0.55 || inkCoverage >= 0.28)) {
-      tier = 'medium';
-    }
+    let tier = 'small';
+    if (occupancy >= 0.80) tier = 'full';
+    else if (occupancy >= 0.65) tier = 'large';
+    else if (occupancy >= 0.50) tier = 'medium-large';
+    else if (occupancy >= 0.30) tier = 'medium';
     const basePrice = BASE_PRICES[printMode];
-    const autoPrice = isBlank ? 0 : Math.round(basePrice * PRICE_TIERS[tier]);
-    const price = isBlank ? 0 : (pricingOverride === 'auto' ? autoPrice : Math.round(basePrice * PRICE_TIERS[pricingOverride]));
+    const priceForTier = key => Math.round((basePrice * PRICE_TIERS[key]) / 100) * 100;
+    const autoPrice = isBlank ? 0 : priceForTier(tier);
+    const price = isBlank ? 0 : (pricingOverride === 'auto' ? autoPrice : priceForTier(pricingOverride));
     const pct = n => (n/total*100).toFixed(1)+'%';
     $('coverage').textContent=(inkCoverage*100).toFixed(1)+'%';
     $('coverageBar').style.width=Math.min(100,inkCoverage*100)+'%';
@@ -111,14 +111,16 @@
     $('inkDensity').textContent=(density*100).toFixed(1)+'%';
     $('cyan').textContent=pct(cSum); $('magenta').textContent=pct(mSum);
     $('yellow').textContent=pct(ySum); $('black').textContent=pct(kSum);
-    $('tierName').textContent=tier.charAt(0).toUpperCase()+tier.slice(1)+' · '+(isBlank?'No printable content':(pricingOverride==='auto'?'Automatic':'Manual override'))+' · '+(printMode==='photo'?'Photo':'Standard');
+    $('tierName').textContent=(isBlank?'Blank':TIER_LABELS[tier])+' · '+(isBlank?'No printable content':(pricingOverride==='auto'?'Automatic':'Manual override'))+' · '+(printMode==='photo'?'Photo paper':'Standard color');
     $('basePrice').textContent=money(basePrice);
-    $('lightPrice').textContent=money(Math.round(basePrice*PRICE_TIERS.light))+' · 50%';
-    $('mediumPrice').textContent=money(Math.round(basePrice*PRICE_TIERS.medium))+' · 75%';
-    $('heavyPrice').textContent=money(basePrice)+' · 100%';
+    $('smallPrice').textContent=money(priceForTier('small'));
+    $('mediumPrice').textContent=money(priceForTier('medium'));
+    $('mediumLargePrice').textContent=money(priceForTier('medium-large'));
+    $('largePrice').textContent=money(priceForTier('large'));
+    $('fullPrice').textContent=money(priceForTier('full'));
     $('finalPrice').textContent=money(price);
     $('rawPrice').textContent=isBlank?'Blank page · no print charge':'Automatic estimate: '+money(autoPrice)+' · '+(pricingOverride==='auto'?'no override':'manual price selected');
-    lastAnalysis={occupancy,density,inkCoverage,tier,autoPrice,price};
+    lastAnalysis={occupancy,density,inkCoverage,tier,autoPrice,price,isBlank};
     setStatus('Analyzed just now · live estimate enabled');
   }
   function addImage(image, name='Pasted image', src=null) {
