@@ -90,17 +90,20 @@
     const occupancy = occupied/total;
     const inkCoverage = inkSum/total;
     const density = occupied ? inkSum/occupied : 0;
+    // A page with no detected printable pixels is blank and must cost zero,
+    // regardless of the selected automatic/manual pricing tier.
+    const isBlank = occupied === 0;
     // Large images receive a medium-tier floor even when their colors are pale.
     // Heavy pricing requires both broad page coverage and substantial ink density.
-    let tier = 'light';
-    if ((occupancy >= 0.85 && density >= 0.65) || (occupancy >= 0.70 && density >= 0.82)) {
+    let tier = isBlank ? 'blank' : 'light';
+    if (!isBlank && ((occupancy >= 0.85 && density >= 0.65) || (occupancy >= 0.70 && density >= 0.82))) {
       tier = 'heavy';
-    } else if (occupancy >= 0.55 || inkCoverage >= 0.28) {
+    } else if (!isBlank && (occupancy >= 0.55 || inkCoverage >= 0.28)) {
       tier = 'medium';
     }
     const basePrice = BASE_PRICES[printMode];
-    const autoPrice = Math.round(basePrice * PRICE_TIERS[tier]);
-    const price = pricingOverride === 'auto' ? autoPrice : Math.round(basePrice * PRICE_TIERS[pricingOverride]);
+    const autoPrice = isBlank ? 0 : Math.round(basePrice * PRICE_TIERS[tier]);
+    const price = isBlank ? 0 : (pricingOverride === 'auto' ? autoPrice : Math.round(basePrice * PRICE_TIERS[pricingOverride]));
     const pct = n => (n/total*100).toFixed(1)+'%';
     $('coverage').textContent=(inkCoverage*100).toFixed(1)+'%';
     $('coverageBar').style.width=Math.min(100,inkCoverage*100)+'%';
@@ -108,13 +111,13 @@
     $('inkDensity').textContent=(density*100).toFixed(1)+'%';
     $('cyan').textContent=pct(cSum); $('magenta').textContent=pct(mSum);
     $('yellow').textContent=pct(ySum); $('black').textContent=pct(kSum);
-    $('tierName').textContent=tier.charAt(0).toUpperCase()+tier.slice(1)+' · '+(pricingOverride==='auto'?'Automatic':'Manual override')+' · '+(printMode==='photo'?'Photo':'Standard');
+    $('tierName').textContent=tier.charAt(0).toUpperCase()+tier.slice(1)+' · '+(isBlank?'No printable content':(pricingOverride==='auto'?'Automatic':'Manual override'))+' · '+(printMode==='photo'?'Photo':'Standard');
     $('basePrice').textContent=money(basePrice);
     $('lightPrice').textContent=money(Math.round(basePrice*PRICE_TIERS.light))+' · 50%';
     $('mediumPrice').textContent=money(Math.round(basePrice*PRICE_TIERS.medium))+' · 75%';
     $('heavyPrice').textContent=money(basePrice)+' · 100%';
     $('finalPrice').textContent=money(price);
-    $('rawPrice').textContent='Automatic estimate: '+money(autoPrice)+' · '+(pricingOverride==='auto'?'no override':'manual price selected');
+    $('rawPrice').textContent=isBlank?'Blank page · no print charge':'Automatic estimate: '+money(autoPrice)+' · '+(pricingOverride==='auto'?'no override':'manual price selected');
     lastAnalysis={occupancy,density,inkCoverage,tier,autoPrice,price};
     setStatus('Analyzed just now · live estimate enabled');
   }
