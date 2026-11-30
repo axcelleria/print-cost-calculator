@@ -213,11 +213,12 @@
     rotated.src=temp.toDataURL();
   }
   $('rotateBtn').addEventListener('click',()=>rotateSelected('clockwise'));
-  $('fitBtn').addEventListener('click',()=>{
+  function fitSelectedToPage() {
     const o=getObject(selectedId);if(!o)return;
     const scale=Math.min(canvas.width*.9/o.image.width,canvas.height*.9/o.image.height);
     o.w=o.image.width*scale;o.h=o.image.height*scale;o.x=(canvas.width-o.w)/2;o.y=(canvas.height-o.h)/2;draw();
-  });
+  }
+  $('fitBtn').addEventListener('click',fitSelectedToPage);
   $('newPageBtn').addEventListener('click',()=>{
     if(objects.length&&!confirm('Clear all images from this page?'))return;
     objects.forEach(o=>{if(o.src&&o.src.startsWith('blob:'))URL.revokeObjectURL(o.src);});
@@ -257,6 +258,8 @@
         e.preventDefault();
         objects=objects.filter(o=>o.id!==selectedId);selectedId=null;draw();setStatus('Selected image removed');
       }
+    } else if(e.key.toLowerCase()==='f'){
+      if(getObject(selectedId)){e.preventDefault();fitSelectedToPage();}
     } else if(e.key==='ArrowRight'){
       if(getObject(selectedId)){e.preventDefault();rotateSelected('clockwise');}
     } else if(e.key==='ArrowLeft'){
