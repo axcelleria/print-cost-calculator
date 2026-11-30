@@ -46,3 +46,7 @@ Estimated ink coverage, ink density within occupied areas, and CMYK channel perc
 ## Deployment
 
 This is a static site. Publish the repository root using GitHub Pages or any static Git host.
+
+## Layout
+
+The page uses a three-column desktop layout: a sticky left action panel (page tools, actions, status, and object list), the A4 composition workspace in the center, and informational pricing/ink panels on the right. On smaller screens, the controls move above the canvas and informational panels.
