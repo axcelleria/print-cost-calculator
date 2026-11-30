@@ -21,6 +21,21 @@
         <p class="hint">Paste images with Ctrl + V or drag image files onto the page. Select an image on the canvas or in this list. Use keyboard shortcuts to edit the page.</p>
         <div class="status" id="status" role="status" aria-live="polite">Ready · live estimate enabled</div>
       </section>
+      <section class="control-section print-settings">
+        <h2 class="section-title">Print settings</h2>
+        <label class="select-wrap print-type-select">Print type
+          <select id="printMode">
+            <option value="standard">Standard color · IDR 3,000</option>
+            <option value="photo">Photo paper · IDR 10,000</option>
+          </select>
+        </label>
+        <div class="price-card">
+          <div class="price-label">Estimated page price</div>
+          <div class="price" id="finalPrice">IDR 0</div>
+          <div class="price-note" id="tierName">Blank · No printable content</div>
+          <div class="price-note" id="rawPrice">Blank page · no print charge</div>
+        </div>
+      </section>
     </aside>
     <section class="workspace">
       <div class="canvas-stage" id="dropZone">
@@ -30,9 +45,7 @@
     </section>
     <aside class="sidebar">
       <section>
-        <h2 class="section-title">Estimated print price</h2>
-        <label class="select-wrap pricing-select">Print type <select id="printMode"><option value="standard">Standard color · Base IDR 3,000</option><option value="photo">Photo paper · Full A4 IDR 10,000</option></select></label>
-        <div class="price-card"><div class="price-label">Final page price</div><div class="price" id="finalPrice">IDR 0</div><div class="price-note" id="tierName">Blank · No printable content</div><div class="price-note" id="rawPrice">Blank page · no print charge</div></div>
+        <h2 class="section-title">Print analysis</h2>
         <div class="metric"><span>Estimated ink coverage</span><strong id="coverage">0.0%</strong></div>
         <div class="metric"><span>Page area occupied</span><strong id="occupiedArea">0.0%</strong></div>
         <div class="metric"><span>Ink density in printed area</span><strong id="inkDensity">0.0%</strong></div>
@@ -42,7 +55,6 @@
         <div class="channel-metric"><div class="metric"><span><i class="channel-dot yellow-dot"></i>Yellow (Y)</span><strong id="yellow">0.0%</strong></div><div class="channel-bar"><i id="yellowBar"></i></div></div>
         <div class="channel-metric"><div class="metric"><span><i class="channel-dot black-dot"></i>Black (K)</span><strong id="black">0.0%</strong></div><div class="channel-bar"><i id="blackBar"></i></div></div>
         <p class="hint">Analysis uses the complete page, including white space. Ink measurements are informational, not direct Epson ink-volume readings.</p>
-        <label class="select-wrap pricing-select">Price selection <select id="pricingOverride"><option value="auto">Automatic by page coverage</option><option value="small">Small · below 30%</option><option value="medium">Medium · 30–50%</option><option value="medium-large">Medium large · 50–65%</option><option value="large">Large · 65–80%</option><option value="full">Full A4 · 80–100%</option></select></label>
       </section>
       <section>
         <h2 class="section-title">Pricing rules</h2>
