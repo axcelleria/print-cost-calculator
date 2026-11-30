@@ -74,7 +74,7 @@
     analysisCtx.fillStyle = '#fff'; analysisCtx.fillRect(0,0,canvas.width,canvas.height);
     for (const o of objects) analysisCtx.drawImage(o.image,o.x,o.y,o.w,o.h);
     const {data} = analysisCtx.getImageData(0,0,analysisCanvas.width,analysisCanvas.height);
-    let cSum=0,mSum=0,ySum=0,kSum=0,printedInkSum=0,occupied=0;
+    let cSum=0,mSum=0,ySum=0,kSum=0,inkSum=0,printedInkSum=0,occupied=0;
     const total = data.length / 4;
     for (let i=0;i<data.length;i+=4) {
       const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255;
@@ -85,6 +85,7 @@
       }
       cSum+=c; mSum+=m; ySum+=y; kSum+=k;
       const pixelInk=Math.min(1,c+m+y+k);
+      inkSum+=pixelInk;
       // Count ink density only inside pixels classified as printed area.
       // This excludes white space and near-white anti-aliasing noise.
       if (Math.max(255-data[i],255-data[i+1],255-data[i+2]) >= 12) {
@@ -93,7 +94,7 @@
       }
     }
     const occupancy = occupied/total;
-    const inkCoverage = printedInkSum/total;
+    const inkCoverage = inkSum/total;
     const density = occupied ? printedInkSum/occupied : 0;
     // Pricing is based on occupied page area only. Ink density remains informational.
     const isBlank = occupied === 0;
