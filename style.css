@@ -36,3 +36,10 @@ body[data-theme="light"] .primary:hover{color:#fff}
 
 /* Compact object-only control panel */
 .control-section .status{margin-top:12px}
+
+/* Sticky print settings below the object list */
+.print-settings .print-type-select{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 10px}
+.print-settings .print-type-select select{width:100%;font-size:12px;padding:8px 7px}
+.print-settings .price-card{padding:12px;margin:0}
+.print-settings .price{font-size:22.4px;letter-spacing:-.6px}
+.control-panel{gap:12px}
