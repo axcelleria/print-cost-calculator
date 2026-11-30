@@ -86,8 +86,14 @@ button,select{font:inherit}button{border:1px solid var(--line);background:var(--
   const setStatus = msg => { $('status').textContent = msg; };
 
   function resizeCanvas() {
+    const oldW = canvas.width, oldH = canvas.height;
     const [w,h] = pageDims();
     canvas.width = w; canvas.height = h;
+    // Preserve each image's physical size and shift its position with the page center.
+    for (const o of objects) {
+      o.x = Math.max(0, Math.min(w - o.w, o.x + (w - oldW) / 2));
+      o.y = Math.max(0, Math.min(h - o.h, o.y + (h - oldH) / 2));
+    }
     $('pageSize').textContent = A4[orientation].join(' × ') + ' mm';
     draw();
   }
@@ -225,18 +231,17 @@ button,select{font:inherit}button{border:1px solid var(--line);background:var(--
     if(imageItem){const file=imageItem.getAsFile();if(file)loadFile(file);e.preventDefault();}
   });
   $('orientation').addEventListener('change',e=>{
-    orientation=e.target.value;resizeCanvas();
-    // Keep objects in place proportionally when switching page orientation.
-    const [oldW,oldH]=orientation==='portrait'?[pageDims()[1],pageDims()[0]]:pageDims();
-    void oldW; void oldH;
+    orientation=e.target.value;
+    resizeCanvas();
   });
   $('deleteBtn').addEventListener('click',()=>{
     objects=objects.filter(o=>o.id!==selectedId);selectedId=null;draw();setStatus('Selected image removed');
   });
   $('rotateBtn').addEventListener('click',()=>{
     const o=getObject(selectedId);if(!o)return;
-    const oldW=o.w;o.w=o.h;o.h=oldW;
-    const centerX=o.x+oldW/2,centerY=o.y+o.h/2;
+    const oldW=o.w, oldH=o.h;
+    const centerX=o.x+oldW/2, centerY=o.y+oldH/2;
+    o.w=oldH;o.h=oldW;
     o.x=Math.max(0,Math.min(canvas.width-o.w,centerX-o.w/2));
     o.y=Math.max(0,Math.min(canvas.height-o.h,centerY-o.h/2));
     const temp=document.createElement('canvas');temp.width=o.image.height;temp.height=o.image.width;
