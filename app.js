@@ -5,7 +5,7 @@
   const PRICE_TIERS = { small: 1/3, medium: 0.50, 'medium-large': 2/3, large: 5/6, full: 1.00 };
   const TIER_LABELS = { small: 'Small', medium: 'Medium', 'medium-large': 'Medium large', large: 'Large', full: 'Full A4' };
   const BASE_PRICES = { standard: 3000, photo: 10000 };
-  let printMode = 'standard', pricingOverride = 'auto';
+  let printMode = 'standard';
   const DPI = 96, MM_PER_INCH = 25.4;
   const A4 = { portrait: [210,297], landscape: [297,210] };
   const canvas = document.getElementById('page');
@@ -74,7 +74,7 @@
     analysisCtx.fillStyle = '#fff'; analysisCtx.fillRect(0,0,canvas.width,canvas.height);
     for (const o of objects) analysisCtx.drawImage(o.image,o.x,o.y,o.w,o.h);
     const {data} = analysisCtx.getImageData(0,0,analysisCanvas.width,analysisCanvas.height);
-    let cSum=0,mSum=0,ySum=0,kSum=0,inkSum=0,occupied=0;
+    let cSum=0,mSum=0,ySum=0,kSum=0,printedInkSum=0,occupied=0;
     const total = data.length / 4;
     for (let i=0;i<data.length;i+=4) {
       const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255;
@@ -85,13 +85,16 @@
       }
       cSum+=c; mSum+=m; ySum+=y; kSum+=k;
       const pixelInk=Math.min(1,c+m+y+k);
-      inkSum+=pixelInk;
-      // Ignore near-white pixels and anti-aliasing noise when measuring printed area.
-      if (Math.max(255-data[i],255-data[i+1],255-data[i+2]) >= 12) occupied++;
+      // Count ink density only inside pixels classified as printed area.
+      // This excludes white space and near-white anti-aliasing noise.
+      if (Math.max(255-data[i],255-data[i+1],255-data[i+2]) >= 12) {
+        occupied++;
+        printedInkSum+=pixelInk;
+      }
     }
     const occupancy = occupied/total;
-    const inkCoverage = inkSum/total;
-    const density = occupied ? inkSum/occupied : 0;
+    const inkCoverage = printedInkSum/total;
+    const density = occupied ? printedInkSum/occupied : 0;
     // Pricing is based on occupied page area only. Ink density remains informational.
     const isBlank = occupied === 0;
     let tier = 'small';
@@ -102,7 +105,7 @@
     const basePrice = BASE_PRICES[printMode];
     const priceForTier = key => Math.round((basePrice * PRICE_TIERS[key]) / 100) * 100;
     const autoPrice = isBlank ? 0 : priceForTier(tier);
-    const price = isBlank ? 0 : (pricingOverride === 'auto' ? autoPrice : priceForTier(pricingOverride));
+    const price = autoPrice;
     const pct = n => (n/total*100).toFixed(1)+'%';
     $('coverage').textContent=(inkCoverage*100).toFixed(1)+'%';
     $('coverageBar').style.width=Math.min(100,inkCoverage*100)+'%';
@@ -114,7 +117,7 @@
     $('magentaBar').style.width=Math.min(100,mSum/total*100)+'%';
     $('yellowBar').style.width=Math.min(100,ySum/total*100)+'%';
     $('blackBar').style.width=Math.min(100,kSum/total*100)+'%';
-    $('tierName').textContent=(isBlank?'Blank':TIER_LABELS[tier])+' · '+(isBlank?'No printable content':(pricingOverride==='auto'?'Automatic':'Manual override'))+' · '+(printMode==='photo'?'Photo paper':'Standard color');
+    $('tierName').textContent=(isBlank?'Blank':TIER_LABELS[tier])+' · '+(isBlank?'No printable content':'Automatic by page area')+' · '+(printMode==='photo'?'Photo paper':'Standard color');
     $('basePrice').textContent=money(basePrice);
     $('smallPrice').textContent=money(priceForTier('small'));
     $('mediumPrice').textContent=money(priceForTier('medium'));
@@ -122,7 +125,7 @@
     $('largePrice').textContent=money(priceForTier('large'));
     $('fullPrice').textContent=money(priceForTier('full'));
     $('finalPrice').textContent=money(price);
-    $('rawPrice').textContent=isBlank?'Blank page · no print charge':'Automatic estimate: '+money(autoPrice)+' · '+(pricingOverride==='auto'?'no override':'manual price selected');
+    $('rawPrice').textContent=isBlank?'Blank page · no print charge':'Automatic estimate based on occupied area';
     lastAnalysis={occupancy,density,inkCoverage,tier,autoPrice,price,isBlank};
     setStatus('Analyzed just now · live estimate enabled');
   }
@@ -218,7 +221,6 @@
     const scale=Math.min(canvas.width*.9/o.image.width,canvas.height*.9/o.image.height);
     o.w=o.image.width*scale;o.h=o.image.height*scale;o.x=(canvas.width-o.w)/2;o.y=(canvas.height-o.h)/2;draw();
   }
-  $('pricingOverride').addEventListener('change',e=>{pricingOverride=e.target.value;analyze();});
   $('printMode').addEventListener('change',e=>{printMode=e.target.value;analyze();});
   const dropZone=$('dropZone'),overlay=$('dropOverlay');
   let dragDepth=0;
