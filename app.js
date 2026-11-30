@@ -111,6 +111,10 @@
     $('inkDensity').textContent=(density*100).toFixed(1)+'%';
     $('cyan').textContent=pct(cSum); $('magenta').textContent=pct(mSum);
     $('yellow').textContent=pct(ySum); $('black').textContent=pct(kSum);
+    $('cyanBar').style.width=Math.min(100,cSum/total*100)+'%';
+    $('magentaBar').style.width=Math.min(100,mSum/total*100)+'%';
+    $('yellowBar').style.width=Math.min(100,ySum/total*100)+'%';
+    $('blackBar').style.width=Math.min(100,kSum/total*100)+'%';
     $('tierName').textContent=(isBlank?'Blank':TIER_LABELS[tier])+' · '+(isBlank?'No printable content':(pricingOverride==='auto'?'Automatic':'Manual override'))+' · '+(printMode==='photo'?'Photo paper':'Standard color');
     $('basePrice').textContent=money(basePrice);
     $('smallPrice').textContent=money(priceForTier('small'));
@@ -192,7 +196,7 @@
   $('deleteBtn').addEventListener('click',()=>{
     objects=objects.filter(o=>o.id!==selectedId);selectedId=null;draw();setStatus('Selected image removed');
   });
-  $('rotateBtn').addEventListener('click',()=>{
+  function rotateSelected(direction) {
     const o=getObject(selectedId);if(!o)return;
     const oldW=o.w, oldH=o.h;
     const centerX=o.x+oldW/2, centerY=o.y+oldH/2;
@@ -200,9 +204,15 @@
     o.x=Math.max(0,Math.min(canvas.width-o.w,centerX-o.w/2));
     o.y=Math.max(0,Math.min(canvas.height-o.h,centerY-o.h/2));
     const temp=document.createElement('canvas');temp.width=o.image.height;temp.height=o.image.width;
-    const t=temp.getContext('2d');t.translate(temp.width/2,temp.height/2);t.rotate(Math.PI/2);t.drawImage(o.image,-o.image.width/2,-o.image.height/2);
-    const rotated=new Image();rotated.onload=()=>{o.image=rotated;draw();};rotated.src=temp.toDataURL();
-  });
+    const t=temp.getContext('2d');
+    t.translate(temp.width/2,temp.height/2);
+    t.rotate(direction === 'clockwise' ? Math.PI/2 : -Math.PI/2);
+    t.drawImage(o.image,-o.image.width/2,-o.image.height/2);
+    const rotated=new Image();
+    rotated.onload=()=>{o.image=rotated;draw();};
+    rotated.src=temp.toDataURL();
+  }
+  $('rotateBtn').addEventListener('click',()=>rotateSelected('clockwise'));
   $('fitBtn').addEventListener('click',()=>{
     const o=getObject(selectedId);if(!o)return;
     const scale=Math.min(canvas.width*.9/o.image.width,canvas.height*.9/o.image.height);
@@ -230,6 +240,28 @@
   document.addEventListener('drop',e=>{
     if([...e.dataTransfer.files].some(f=>f.type.startsWith('image/'))){e.preventDefault();[...e.dataTransfer.files].forEach(loadFile);}
     dragDepth=0;overlay.classList.remove('show');
+  });
+  $('themeToggle').addEventListener('click',()=>{
+    const light=document.body.dataset.theme !== 'light';
+    document.body.dataset.theme=light?'light':'dark';
+    $('themeToggle').textContent=light?'☾ Dark mode':'☀ Light mode';
+    $('themeToggle').setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
+    $('themeToggle').setAttribute('aria-pressed',String(light));
+  });
+  document.addEventListener('keydown',e=>{
+    const target=e.target;
+    const typing=target && (target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
+    if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.key==='Delete'){
+      if(getObject(selectedId)){
+        e.preventDefault();
+        objects=objects.filter(o=>o.id!==selectedId);selectedId=null;draw();setStatus('Selected image removed');
+      }
+    } else if(e.key==='ArrowRight'){
+      if(getObject(selectedId)){e.preventDefault();rotateSelected('clockwise');}
+    } else if(e.key==='ArrowLeft'){
+      if(getObject(selectedId)){e.preventDefault();rotateSelected('counterclockwise');}
+    }
   });
   resizeCanvas(); analyze();
 })();
