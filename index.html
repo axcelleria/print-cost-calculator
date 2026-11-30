@@ -16,33 +16,17 @@
   <main class="layout">
     <aside class="control-panel">
       <section class="control-section">
-        <h2 class="section-title">Page tools</h2>
-        <button class="primary action-button" id="uploadBtn">＋ Add image</button>
-        <input id="fileInput" type="file" accept="image/*" multiple hidden>
-        <label class="select-wrap control-select">Page orientation
-          <select id="orientation"><option value="portrait">A4 Portrait</option><option value="landscape">A4 Landscape</option></select>
-        </label>
-        <button class="action-button" id="fitBtn">Fit selected</button>
-        <button class="action-button" id="rotateBtn" disabled>Rotate 90°</button>
-        <button class="action-button danger" id="deleteBtn" disabled>Delete selected</button>
-        <div class="control-divider"></div>
-        <h2 class="section-title">Page actions</h2>
-        <button class="action-button primary" id="analyzeBtn">Analyze page</button>
-        <button class="action-button" id="exportBtn">Export PNG</button>
-        <button class="action-button danger-outline" id="newPageBtn">Clear page</button>
-        <div class="status" id="status" role="status" aria-live="polite">Ready · live estimate enabled</div>
-      </section>
-      <section class="control-section">
         <h2 class="section-title">Page objects</h2>
-        <div class="object-list" id="objectList"><div class="empty">No images yet. Paste or add an image to begin.</div></div>
-        <p class="hint">Images are layered in the order listed. Select an image on the canvas or in this list.</p>
+        <div class="object-list" id="objectList"><div class="empty">No images yet. Paste or drag an image onto the page to begin.</div></div>
+        <p class="hint">Paste images with Ctrl + V or drag image files onto the page. Select an image on the canvas or in this list. Use keyboard shortcuts to edit the page.</p>
+        <div class="status" id="status" role="status" aria-live="polite">Ready · live estimate enabled</div>
       </section>
     </aside>
     <section class="workspace">
       <div class="canvas-stage" id="dropZone">
         <div class="page-shell"><canvas id="page" width="794" height="1123" aria-label="A4 print composition canvas"></canvas></div>
       </div>
-      <div class="page-meta"><span>Paste <span class="kbd">Ctrl</span> + <span class="kbd">V</span> · Move/resize with mouse · <span class="kbd">Del</span> delete · <span class="kbd">←</span>/<span class="kbd">→</span> rotate · <span class="kbd">F</span> fit page</span><span id="pageSize">210 × 297 mm</span></div>
+      <div class="page-meta"><span>Paste <span class="kbd">Ctrl</span> + <span class="kbd">V</span> · Move/resize with mouse · <span class="kbd">Del</span> delete · <span class="kbd">←</span>/<span class="kbd">→</span> rotate · <span class="kbd">F</span> fit · <span class="kbd">R</span> orientation · <span class="kbd">Shift</span> + <span class="kbd">Del</span> clear</span><span id="pageSize">210 × 297 mm</span></div>
     </section>
     <aside class="sidebar">
       <section>
