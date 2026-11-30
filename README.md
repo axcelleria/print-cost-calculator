@@ -20,11 +20,15 @@ Open `index.html` in a modern browser. No package installation, build step, serv
 
 ## Pricing rules
 
-The calculator assigns one of three fixed A4 price tiers:
+The calculator supports two print types, using the same automatic coverage classification and tier ratios:
 
-- Light: IDR 1,500 (50% of baseline)
-- Medium: IDR 2,250 (75% of baseline)
-- Heavy: IDR 3,000 (100% of baseline)
+| Tier | Ratio | Standard color (base IDR 3,000) | Photo print (base IDR 10,000) |
+|---|---:|---:|---:|
+| Light | 50% | IDR 1,500 | IDR 5,000 |
+| Medium | 75% | IDR 2,250 | IDR 7,500 |
+| Heavy | 100% | IDR 3,000 | IDR 10,000 |
+
+Choose **Standard color** or **Photo print** in the Print type selector. The tier selector can override automatic classification; the same selected ratio is applied to either print type.
 
 Automatic classification measures the complete rendered page:
 - **Occupied area**: proportion of page pixels that are not near-white.
@@ -38,7 +42,7 @@ The price selector can override automatic classification and manually choose any
 
 The prototype converts each rendered RGB pixel to an approximate CMYK representation. It measures near-white-excluded occupied page area and average estimated ink density within that area, then assigns a fixed pricing tier. White space contributes no occupied area; overlapping images are analyzed only as they appear in the final composition.
 
-This is a **relative heuristic**, not a physical measurement of Epson L3150 ink consumption. Actual ink use depends on printer driver settings, print quality, paper, color management, ink formulation, maintenance cycles, and the image. The IDR 3,000 baseline should be calibrated against representative real prints before treating estimates as actual ink costs.
+This is a **relative heuristic**, not a physical measurement of Epson L3150 ink consumption. Actual ink use depends on printer driver settings, print quality, paper, color management, ink formulation, maintenance cycles, and the image. The IDR 3,000 standard-color and IDR 10,000 photo-print baselines should be calibrated against representative real prints before treating estimates as actual ink costs.
 
 ## Deployment
 
