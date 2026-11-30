@@ -51,7 +51,6 @@
   }
   function updateSelectionUI() {
     const selected = getObject(selectedId);
-    $('deleteBtn').disabled = !selected; $('rotateBtn').disabled = !selected;
     $('objectList').innerHTML = '';
     if (!objects.length) {
       $('objectList').innerHTML = '<div class="empty">No images yet. Paste or add an image to begin.</div>';
@@ -182,19 +181,10 @@
   });
   const stopDrag=()=>{drag=null;};
   canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
-  $('uploadBtn').addEventListener('click',()=>$('fileInput').click());
-  $('fileInput').addEventListener('change',e=>{[...e.target.files].forEach(loadFile);e.target.value='';});
   document.addEventListener('paste',e=>{
     const items=[...(e.clipboardData?.items||[])];
     const imageItem=items.find(item=>item.type.startsWith('image/'));
     if(imageItem){const file=imageItem.getAsFile();if(file)loadFile(file);e.preventDefault();}
-  });
-  $('orientation').addEventListener('change',e=>{
-    orientation=e.target.value;
-    resizeCanvas();
-  });
-  $('deleteBtn').addEventListener('click',()=>{
-    objects=objects.filter(o=>o.id!==selectedId);selectedId=null;draw();setStatus('Selected image removed');
   });
   function rotateSelected(direction) {
     const o=getObject(selectedId);if(!o)return;
@@ -212,27 +202,24 @@
     rotated.onload=()=>{o.image=rotated;draw();};
     rotated.src=temp.toDataURL();
   }
-  $('rotateBtn').addEventListener('click',()=>rotateSelected('clockwise'));
+  function clearPageWithConfirmation() {
+    if(!objects.length)return;
+    if(!confirm('Clear all images from this page? This cannot be undone.'))return;
+    objects.forEach(o=>{if(o.src&&o.src.startsWith('blob:'))URL.revokeObjectURL(o.src);});
+    objects=[];selectedId=null;draw();setStatus('Page cleared');
+  }
+  function toggleOrientation() {
+    orientation=orientation==='portrait'?'landscape':'portrait';
+    resizeCanvas();
+    setStatus('Page orientation: '+orientation);
+  }
   function fitSelectedToPage() {
     const o=getObject(selectedId);if(!o)return;
     const scale=Math.min(canvas.width*.9/o.image.width,canvas.height*.9/o.image.height);
     o.w=o.image.width*scale;o.h=o.image.height*scale;o.x=(canvas.width-o.w)/2;o.y=(canvas.height-o.h)/2;draw();
   }
-  $('fitBtn').addEventListener('click',fitSelectedToPage);
-  $('newPageBtn').addEventListener('click',()=>{
-    if(objects.length&&!confirm('Clear all images from this page?'))return;
-    objects.forEach(o=>{if(o.src&&o.src.startsWith('blob:'))URL.revokeObjectURL(o.src);});
-    objects=[];selectedId=null;draw();setStatus('Page cleared');
-  });
-  $('analyzeBtn').addEventListener('click',analyze);
   $('pricingOverride').addEventListener('change',e=>{pricingOverride=e.target.value;analyze();});
   $('printMode').addEventListener('change',e=>{printMode=e.target.value;analyze();});
-  $('exportBtn').addEventListener('click',()=>{
-    const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;
-    const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);
-    objects.forEach(o=>c.drawImage(o.image,o.x,o.y,o.w,o.h));
-    const a=document.createElement('a');a.download='a4-print-layout.png';a.href=out.toDataURL('image/png');a.click();
-  });
   const dropZone=$('dropZone'),overlay=$('dropOverlay');
   let dragDepth=0;
   document.addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragDepth++;overlay.classList.add('show');}});
@@ -253,11 +240,18 @@
     const target=e.target;
     const typing=target && (target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
     if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
-    if(e.key==='Delete'){
+
+    if(e.key==='Delete' && e.shiftKey){
+      e.preventDefault();
+      clearPageWithConfirmation();
+    } else if(e.key==='Delete'){
       if(getObject(selectedId)){
         e.preventDefault();
         objects=objects.filter(o=>o.id!==selectedId);selectedId=null;draw();setStatus('Selected image removed');
       }
+    } else if(e.key.toLowerCase()==='r'){
+      e.preventDefault();
+      toggleOrientation();
     } else if(e.key.toLowerCase()==='f'){
       if(getObject(selectedId)){e.preventDefault();fitSelectedToPage();}
     } else if(e.key==='ArrowRight'){
