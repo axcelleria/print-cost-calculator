@@ -32,14 +32,17 @@
     <aside class="sidebar">
       <section>
         <h2 class="section-title">Estimated print price</h2>
-        <div class="price-card"><div class="price-label">Final page price</div><div class="price" id="finalPrice">IDR 1,000</div><div class="price-note" id="rawPrice">Raw estimate: IDR 0</div></div>
+        <div class="price-card"><div class="price-label">Final page price</div><div class="price" id="finalPrice">IDR 1,000</div><div class="price-note" id="tierName">Light · Automatic</div><div class="price-note" id="rawPrice">Automatic estimate: IDR 1,500</div></div>
         <div class="metric"><span>Estimated ink coverage</span><strong id="coverage">0.0%</strong></div>
+        <div class="metric"><span>Page area occupied</span><strong id="occupiedArea">0.0%</strong></div>
+        <div class="metric"><span>Ink density in printed area</span><strong id="inkDensity">0.0%</strong></div>
         <div class="bar"><i id="coverageBar"></i></div>
         <div class="metric"><span>Cyan (C)</span><strong id="cyan">0.0%</strong></div>
         <div class="metric"><span>Magenta (M)</span><strong id="magenta">0.0%</strong></div>
         <div class="metric"><span>Yellow (Y)</span><strong id="yellow">0.0%</strong></div>
         <div class="metric"><span>Black (K)</span><strong id="black">0.0%</strong></div>
         <p class="hint">Analysis uses the complete page, including white space. Estimates are relative, not a direct measurement of Epson ink volume.</p>
+        <label class="select-wrap pricing-select">Price selection <select id="pricingOverride"><option value="auto">Automatic tier</option><option value="1500">Light · IDR 1,500</option><option value="2250">Medium · IDR 2,250</option><option value="3000">Heavy · IDR 3,000</option></select></label>
         <div class="button-row" style="margin-top:13px"><button class="primary" id="analyzeBtn">Analyze page</button></div>
         <div class="status" id="status" role="status" aria-live="polite" style="margin-top:8px">Ready · live estimate enabled</div>
       </section>
@@ -51,10 +54,10 @@
       <section>
         <h2 class="section-title">Pricing rules</h2>
         <div class="metric"><span>Full-page baseline</span><strong>IDR 3,000</strong></div>
-        <div class="metric"><span>Minimum charge</span><strong>IDR 1,000</strong></div>
-        <div class="metric"><span>Maximum charge</span><strong>IDR 3,000</strong></div>
-        <div class="metric"><span>Price increment</span><strong>IDR 500</strong></div>
-        <p class="hint">Final price is rounded to the nearest IDR 500, then limited to the IDR 1,000–3,000 range.</p>
+        <div class="metric"><span>Light tier</span><strong>IDR 1,500 · 50%</strong></div>
+        <div class="metric"><span>Medium tier</span><strong>IDR 2,250 · 75%</strong></div>
+        <div class="metric"><span>Heavy tier</span><strong>IDR 3,000 · 100%</strong></div>
+        <p class="hint">Automatic classification uses page area and ink density. A manual tier override is available above.</p>
       </section>
     </aside>
   </main>
