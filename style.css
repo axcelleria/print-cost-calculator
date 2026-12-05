@@ -43,3 +43,17 @@ body[data-theme="light"] .primary:hover{color:#fff}
 .print-settings .price-card{padding:12px;margin:0}
 .print-settings .price{font-size:22.4px;letter-spacing:-.6px}
 .control-panel{gap:12px}
+
+
+/* Canvas-only A4 printing */
+#printPage{display:none}
+.print-page-button{display:block;width:100%;margin-top:12px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:750;text-align:center}
+.print-page-button:hover{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.print-hint{margin-top:7px}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+  body>*{display:none!important}
+  #printPage{display:block!important;width:210mm;height:297mm;margin:0!important;padding:0!important;overflow:hidden!important;line-height:0!important}
+  #printCanvas{display:block!important;width:210mm;height:297mm;max-width:none!important;margin:0!important;padding:0!important}
+}
