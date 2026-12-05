@@ -35,6 +35,8 @@
           <div class="price-note" id="tierName">Blank · No printable content</div>
           <div class="price-note" id="rawPrice">Blank page · no print charge</div>
         </div>
+        <button class="print-page-button" id="printPageButton" type="button">Print A4 Page</button>
+        <p class="hint print-hint">Prints the complete canvas at A4 size. In the print dialog, use A4 paper and 100% / Actual size.</p>
       </section>
     </aside>
     <section class="workspace">
@@ -70,6 +72,7 @@
   </main>
   <p class="footer">A4 Print Cost Calculator · Local browser prototype · Your images stay in this browser session</p>
 </div>
+<div id="printPage" aria-hidden="true"><canvas id="printCanvas"></canvas></div>
 <div class="drop-overlay" id="dropOverlay">Drop images onto the A4 page</div>
 <script src="app.js" defer></script>
 </body>
