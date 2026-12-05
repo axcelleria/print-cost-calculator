@@ -222,6 +222,31 @@
     const scale=Math.min(canvas.width*.9/o.image.width,canvas.height*.9/o.image.height);
     o.w=o.image.width*scale;o.h=o.image.height*scale;o.x=(canvas.width-o.w)/2;o.y=(canvas.height-o.h)/2;draw();
   }
+  function printA4Page() {
+    const printCanvas = $('printCanvas');
+    const printCtx = printCanvas.getContext('2d');
+    printCanvas.width = canvas.width;
+    printCanvas.height = canvas.height;
+    printCtx.fillStyle = '#fff';
+    printCtx.fillRect(0, 0, printCanvas.width, printCanvas.height);
+    // Render only the actual page composition; selection outlines and handles are excluded.
+    for (const o of objects) {
+      printCtx.drawImage(o.image, o.x, o.y, o.w, o.h);
+    }
+
+    const [pageWidth, pageHeight] = A4[orientation];
+    const printStyle = document.getElementById('dynamicPrintPageStyle') || document.createElement('style');
+    printStyle.id = 'dynamicPrintPageStyle';
+    printStyle.textContent = `@page { size: A4 ${orientation}; margin: 0; }
+      @media print {
+        #printPage { width: ${pageWidth}mm !important; height: ${pageHeight}mm !important; }
+        #printCanvas { width: ${pageWidth}mm !important; height: ${pageHeight}mm !important; }
+      }`;
+    if (!printStyle.parentNode) document.head.appendChild(printStyle);
+    window.print();
+  }
+  $('printPageButton').addEventListener('click', printA4Page);
+
   $('printMode').addEventListener('change',e=>{printMode=e.target.value;analyze();});
   const dropZone=$('dropZone'),overlay=$('dropOverlay');
   let dragDepth=0;
