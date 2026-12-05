@@ -220,7 +220,7 @@
   function fitSelectedToPage() {
     const o=getObject(selectedId);if(!o)return;
     const scale=Math.min(canvas.width*.9/o.image.width,canvas.height*.9/o.image.height);
-    o.w=o.image.width*scale;o.h=o.image.height*scale;o.x=(canvas.width-o.w)/2;o.y=(canvas.height-o.h)/2;draw();
+    o.w=o.image.width*scale;o.h=o.image.height*scale;o.x=(canvas.width-o.w)/2;draw();
   }
   function printA4Page() {
     const printPage = $('printPage');
