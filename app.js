@@ -239,7 +239,11 @@
     const [pageWidth, pageHeight] = A4[orientation];
     const printStyle = document.getElementById('dynamicPrintPageStyle') || document.createElement('style');
     printStyle.id = 'dynamicPrintPageStyle';
-    printStyle.textContent = `@page { size: ${pageWidth}mm ${pageHeight}mm; margin: 0; }`;
+    printStyle.textContent = `@page { size: ${pageWidth}mm ${pageHeight}mm; margin: 0; }
+      @media print {
+        body.is-printing>#printPage { width: ${pageWidth}mm !important; height: ${pageHeight}mm !important; }
+        body.is-printing>#printPage #printCanvas { width: ${pageWidth}mm !important; height: ${pageHeight}mm !important; }
+      }`;
     if (!printStyle.parentNode) document.head.appendChild(printStyle);
 
     // Explicitly enter print mode so every editor element is excluded.
